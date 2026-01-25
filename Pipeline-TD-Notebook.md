@@ -1,4 +1,4 @@
-### USD Asset Pipeline Refinement Work
+## USD Asset Pipeline Refinement Work
 
 Top priorities:
 - Own Maya and Substance files, ASAP
@@ -12,23 +12,16 @@ assets
 └── <asset_name>
     ├── .backup              # copy to here on publish.
     │   ├── asset_builder.v001.hipnc
-    │   ├── asset_builder.v002.hipnc
-    │   ├── asset_builder.v003.hipnc
+    │   ├── ...
     │   ├── model.v001.ma
-    │   ├── model.v002.ma
-    │   ├── model.v003.ma
-    │   ├── model.v004.ma
+    │   ├── ...
     │   ├── textures.v001.spp
-    │   └── textures.v002.spp
+    │   └── ...
     ├── publish
     │   ├── textures
     │   │   ├── _src
-    │   │   │   ├── <material_name>.<variant_name>.baseColor.<UDIM>.exr
-    │   │   │   ├── <material_name>.<variant_name>.bump.<UDIM>.exr
-    │   │   │   └── <material_name>.<variant_name>.metallic.<UDIM>.exr
-    │   │   ├── <material_name>.<variant_name>.baseColor.<UDIM>.tex
-    │   │   ├── <material_name>.<variant_name>.bump.<UDIM>.tex
-    │   │   └── <material_name>.<variant_name>.metallic.<UDIM>.tex
+    │   │   │   └── <material_name>.<variant_name>.baseColor.<UDIM>.exr
+    │   │   └── <material_name>.<variant_name>.baseColor.<UDIM>.tex
     │   ├── asset.usd        # Stable entry point to reference 
     │   ├── geo.usd          # geometry
     │   ├── mtl.usd          # shader networks
@@ -45,7 +38,7 @@ Notes:
 - Publishing from substance or from maya will publish USD output by running the `asset_builder` headless. Only version the `asset_builder` file from inside houdini, when changes are made to the network
 - What does publishing a model look like before a substance file is created?
 
-### Character Pipeline
+## Character Pipeline
 
 It doesn't exist!
 
@@ -61,7 +54,7 @@ Problems to solve:
 	- Symlink to most recent rig, but tool for animators to lock to a specific version per shot as needed
 - What else?
 
-### Discord Reporting Bot
+## Discord Reporting Bot
 
 Let's make it convenient to report issues
 
@@ -83,4 +76,19 @@ other possibilities later:
 		- have a toggle? maybe want to publish WITHOUT claiming next department can begin work
 	- can post turnarounds and playblasts to get people hyped about their work
 
-### Renderman 27 & XPU
+## Renderman 27 & XPU
+
+Good news: XPU is empirically twice as fast!
+
+Bad news: Our scenes are chonky, and dont fit in VRAM. So only XPU_CPU is viable on bobo
+
+I don't know how feasible it is to fit sandwich scenes in 16 GB VRAM. And some machines on the farm have less than that. But hey, XPU CPU is still twice as fast as RIS CPU.
+
+Pros:
+- Faster! Like, with XPU for assets that fit in VRAM, 6x to 10x faster. 
+Cons:
+- Viewport doesnt update tiles as they draw, you need to wait for the whole first pass, which *feels* less responsive
+- Tractor TOPS need to be updated
+- LnD Render Layer node needs to be updated (This might need to happen anyways)
+- Bobo lookdev node needs to be updated
+- People can crash if they select XPU instead of XPU_CPU (VRAM problem)
