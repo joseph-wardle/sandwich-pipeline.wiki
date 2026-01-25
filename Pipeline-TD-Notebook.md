@@ -92,3 +92,6 @@ Cons:
 - LnD Render Layer node needs to be updated (This might need to happen anyways)
 - Bobo lookdev node needs to be updated
 - People can crash if they select XPU instead of XPU_CPU (VRAM problem)
+
+[[Home]]
+
