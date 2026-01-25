@@ -80,7 +80,7 @@ other possibilities later:
 
 Good news: XPU is empirically twice as fast!
 
-Bad news: Our scenes are chonky, and dont fit in VRAM. So only XPU_CPU is viable on bobo
+Bad news: Our scenes are chonky, and don't fit in VRAM. So only XPU_CPU is viable on bobo
 
 I don't know how feasible it is to fit sandwich scenes in 16 GB VRAM. And some machines on the farm have less than that. But hey, XPU CPU is still twice as fast as RIS CPU.
 
@@ -93,5 +93,9 @@ Cons:
 - Bobo lookdev node needs to be updated
 - People can crash if they select XPU instead of XPU_CPU (VRAM problem)
 
-[[Home]]
+## Web Interface
+
+This idea came from Chris. It sounds appealing, but I dont know how serious to pursue it yet.
+
+Basically, instead of launching maya, then clicking load asset, you just find the asset in a web browser on a locally hosted python server and you can click the model button. This makes it easier to open assets in multiple DCCs at a time (like substance and houdini for shaders) and lets you republish assets wihtout opening DCCs. This could be extended to wrap ShotGrid data
 
