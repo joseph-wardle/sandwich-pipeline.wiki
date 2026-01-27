@@ -103,3 +103,11 @@ Other ideas:
 
 - Integrated locks? If a department has been locked for a shot, any republishing comes with a big flashing warning
 - Rigging: Model -> rig model -> build system. Use shotgrid for rig versioning if needed
+
+Requested wish list items from other departments:
+
+- Turn off all objects button in houdini (thought this already existed)
+- automatically turn off renderview when loading a houdini file (this should be less important after some other changes
+- Crash recovery in our custom houdini
+- Animators, animate on twos
+- 
