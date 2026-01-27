@@ -99,3 +99,7 @@ This idea came from Chris. It sounds appealing, but I dont know how serious to p
 
 Basically, instead of launching maya, then clicking load asset, you just find the asset in a web browser on a locally hosted python server and you can click the model button. This makes it easier to open assets in multiple DCCs at a time (like substance and houdini for shaders) and lets you republish assets wihtout opening DCCs. This could be extended to wrap ShotGrid data
 
+Other ideas:
+
+- Integrated locks? If a department has been locked for a shot, any republishing comes with a big flashing warning
+- Rigging: Model -> rig model -> build system. Use shotgrid for rig versioning if needed
