@@ -47,12 +47,20 @@ We need a unified way to work with rigged assets that isn't so fragile.
 Problems to solve:
 - How to get models to riggers:
 	- Riggers often need to restructure shapes and meshes to align with skinning needs, which might be different from the logical organization character models work in. Is there a way to have model republishes be better consumable by rigs without manual conversion?
-	- Any other verifications that would help in this step?
+	- Any other verification that would help in this step?
 - How to publish rigs
 	- Directory structure
 	- How are characters brought into new anim shots?
 	- Symlink to most recent rig, but tool for animators to lock to a specific version per shot as needed
 - What else?
+
+What if:
+- Character models are versioned like normal
+- They are grouped by what riggers need (eyes, body, clothes, work with Michael)
+- Specific rig model files are generated mostly automatically, but staged in a separate place until a rigger has done any manual clean up they need to and approves it
+- There is no separate working rig file. The rig builder is everything. It references the most recent approved rid model file on build. Publish is tied to build, like the tool Michael found used at square bit, with perhaps custom verification scripts
+- Rig publishes get versioned like they currently do. 
+- If we need to lock a shot to a rig version, that should be done in shotgrid. Michael wants to know when there are rig problems, and worries that making it too convenient to switch versions will make it easier for problems to go unreported
 
 ## Discord Reporting Bot
 
