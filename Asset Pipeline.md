@@ -6,7 +6,7 @@
 
 Substance Painter projects can be found in the asset directory at `/asset/<ASSET NAME>/textures.spp`. To open (or create) a substance project for an asset, use the "Open Asset" tool in the Substance Painter file toolbar.
 
-![[substance_open_asset.png]]
+![[assets/substance_open_asset.png]]
 
 ### Creating New Substance Projects
 
@@ -20,14 +20,14 @@ New Substance Painter projects use the template found at `painter_assets/templat
 
 If you are *strong* and *independent* and don't need no man to tell you how to configure your projects, you can set up your own project and use the "Use Currently Open Project" option to use your custom project for the selected asset.
 
-![[substance_create_asset.png]]
+![[assets/substance_create_asset.png]]
 
 When creating a default project, you can select the geometry variant to use as your base, or provide a custom mesh. 
 
 - Geometry variants come from the asset’s `publish/_src` folder.
 - If the selected variant is `main` and the specific variant file is missing, the tool will try the default model USD as a fallback.
 
-![[substance_create_default_project.png]]
+![[assets/substance_create_default_project.png]]
 
 Once you have your freshly created project, you should configure your texture sets! Here's a little checklist you can go over for each one:
 
@@ -50,7 +50,7 @@ Finally, make sure that your viewport Display View is set to **Rec.709 - Technic
 3. Choose the desired output settings.
 4. Run the export.
 
-![[substance_publish_textures_options.png]]
+![[assets/substance_publish_textures_options.png]]
 
 1. Enable/Disable exporting this texture set
 2. Texture set name
