@@ -43,7 +43,7 @@ Finally, make sure that your viewport Display View is set to **Rec.709 - Technic
 
 ### Publishing Textures
 
-![[substance_publish_textures.png]]
+![[assets/substance_publish_textures.png]]
 
 1. Open the publish tool from the pipeline tools menu in Substance Painter.
 2. Confirm the asset selection and texture sets.
