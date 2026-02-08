@@ -38,6 +38,15 @@ Notes:
 - Publishing from substance or from maya will publish USD output by running the `asset_builder` headless. Only version the `asset_builder` file from inside houdini, when changes are made to the network
 - What does publishing a model look like before a substance file is created?
 
+---
+
+I have begun implementing this, but upon beginning work on the Substance Painter tools it is clear there are some holes to fill. Here are some of the problems I see:
+
+- How are geometry variants treated? Material variants? Can you mix and match geometry and material variants? 
+- How do we support custom model preparation? Blowups and multi-asset workflows?
+
+Artists need to be able to have a way to use substance files that isnt one to one. 
+
 ## Character Pipeline
 
 It doesn't exist!
