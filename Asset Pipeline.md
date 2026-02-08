@@ -39,7 +39,7 @@ Once you have your freshly created project, you should configure your texture se
 
 If you want physical displacement in viewport, in the Shader Settings, scroll down to _Displacement & Tesselation_ and adjust the Scale, Subdivision Count, and Source Channel as needed. 
 
-Finally, make sure that your viewport Display View is set to **Rec.709 - Technical**.
+Finally, make sure that your viewport Display View is set to **Rec.709 - Technical**. It should be by default.
 
 ### Publishing Textures
 
