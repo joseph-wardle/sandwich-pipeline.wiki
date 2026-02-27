@@ -128,3 +128,452 @@ Basically, instead of launching maya, then clicking load asset, you just find th
 - Crash recovery in our custom houdini
 - Animators, animate on twos
 - 
+
+---
+
+# SKD Houdini HDA Wiring Checklist
+
+Use this while editing HDAs in Houdini.  
+This checklist follows `SKD_HOUDINI_PHASE0_SPEC.md`.
+
+## 1. Preflight
+
+- [ ] Confirm you are editing definitions in the pipeline HSITE OTL location.
+- [ ] Confirm target node types:
+  - [ ] `skd::main::SKD_MatLib::1.0`
+  - [ ] `skd::main::SKD_ComponentPublish::1.0`
+- [ ] Confirm this is a hard cutover build (no legacy Bobo compatibility work).
+
+## 2. Create `SKD_MatLib`
+
+- [ ] Duplicate `dbclark::main::Bobo_MatLib::1.0` to `skd::main::SKD_MatLib::1.0`.
+- [ ] Set label to `SKD Material Library`.
+- [ ] Save/commit the new definition.
+
+## 3. `SKD_MatLib` Parm Interface
+
+Keep:
+
+- [ ] `geo_var` (string menu)
+- [ ] `mat_var` (string menu)
+
+Add:
+
+- [ ] `rebuild_materials` (button)
+- [ ] `build_usd_preview` (toggle, default on)
+- [ ] `auto_rebuild` (toggle, default on)
+
+Remove:
+
+- [ ] `textureset`
+- [ ] `base_path` (if present)
+- [ ] `variant_name` (if present)
+- [ ] `variant_id` (if present)
+
+## 4. `SKD_MatLib` PythonModule
+
+Replace module body with this wrapper layer:
+
+```python
+from __future__ import annotations
+
+import hou
+from pipe.h import shading
+
+
+def on_created(kwargs: dict) -> None:
+    shading.matlib_on_created(kwargs["node"])
+
+
+def geo_variant_menu(kwargs: dict) -> list[str]:
+    return shading.matlib_geo_variant_menu(kwargs["node"])
+
+
+def mat_variant_menu(kwargs: dict) -> list[str]:
+    return shading.matlib_mat_variant_menu(kwargs["node"])
+
+
+def on_variant_changed(kwargs: dict) -> None:
+    shading.matlib_on_variant_changed(kwargs["node"])
+
+
+def rebuild_materials(kwargs: dict) -> None:
+    shading.matlib_rebuild(kwargs["node"])
+```
+
+## 5. `SKD_MatLib` Callback Wiring
+
+OnCreated event script:
+
+- [ ] `hou.phm().on_created(kwargs)`
+
+`geo_var` menu script:
+
+- [ ] 
+```python
+menu = hou.phm().geo_variant_menu(kwargs)
+return menu if menu else ["", ""]
+```
+
+`mat_var` menu script:
+
+- [ ] 
+```python
+menu = hou.phm().mat_variant_menu(kwargs)
+return menu if menu else ["", ""]
+```
+
+`geo_var` callback:
+
+- [ ] `hou.phm().on_variant_changed(kwargs)`
+
+`mat_var` callback:
+
+- [ ] `hou.phm().on_variant_changed(kwargs)`
+
+`rebuild_materials` callback:
+
+- [ ] `hou.phm().rebuild_materials(kwargs)`
+
+## 6. `SKD_MatLib` Internal Node Contract
+
+- [ ] Ensure one child `materiallibrary` exists named exactly `Material_Library`.
+- [ ] Ensure generated networks will be created under this child.
+- [ ] Do not hardcode any manual texture-set parm references in internal expressions.
+
+## 7. Create `SKD_ComponentPublish`
+
+Recommended base:
+
+- [ ] Create a new LOP HDA that wraps a `componentoutput`.
+
+Required type:
+
+- [ ] `skd::main::SKD_ComponentPublish::1.0`
+
+Required internal child:
+
+- [ ] `componentoutput` named exactly `COMPONENT_OUT`
+
+Basic internal wiring:
+
+- [ ] HDA input 0 -> `COMPONENT_OUT` input 0
+- [ ] HDA input 1 -> `COMPONENT_OUT` input 1 (if used for env/stage merge in your graph)
+- [ ] HDA output reads from `COMPONENT_OUT`
+
+## 8. `SKD_ComponentPublish` Default Internal Parm Values
+
+On `COMPONENT_OUT`:
+
+- [ ] Set `lopoutput` to:
+```hscript
+$HIP/publish/`chs("filename")`
+```
+- [ ] `localize = 0`
+- [ ] thumbnail settings set to your current pipeline defaults (camera/renderer/mode)
+
+## 9. `SKD_ComponentPublish` Parm Interface
+
+Add exposed parms:
+
+- [ ] `publish` (button)
+- [ ] `register_gallery` (toggle, default on)
+- [ ] `dedupe_gallery` (toggle, default on)
+- [ ] `turnaround_hook_enabled` (toggle, default off)
+- [ ] `turnaround_hook_name` (string, disabled when toggle off)
+- [ ] `publish_status` (read-only string)
+
+## 10. `SKD_ComponentPublish` PythonModule
+
+Use this wrapper layer:
+
+```python
+from __future__ import annotations
+
+from pipe.h import publish as skd_publish
+
+
+def on_created(kwargs: dict) -> None:
+    skd_publish.component_publish_on_created(kwargs["node"])
+
+
+def publish(kwargs: dict) -> None:
+    skd_publish.component_publish_execute(kwargs["node"])
+```
+
+## 11. `SKD_ComponentPublish` Callback Wiring
+
+OnCreated event script:
+
+- [ ] `hou.phm().on_created(kwargs)`
+
+`publish` button callback:
+
+- [ ] `hou.phm().publish(kwargs)`
+
+## 12. Node Layout Wiring Check (after HDA save)
+
+When updating builder/layout tools later, confirm graphs now instantiate:
+
+- [ ] `skd::main::SKD_MatLib::1.0`
+- [ ] `skd::main::SKD_ComponentPublish::1.0`
+
+and no longer instantiate:
+
+- [ ] `dbclark::main::Bobo_MatLib`
+- [ ] raw top-level `componentoutput` as publish entrypoint
+
+## 13. Manual Validation Pass
+
+For one known-good asset with published model + textures:
+
+- [ ] `SKD_MatLib` menus show geo/material variants.
+- [ ] Clicking `rebuild_materials` generates multiple networks when multiple texture sets exist.
+- [ ] Layered RenderMan graph is built (PxrLayer -> PxrLayerMixer -> PxrLayerSurface).
+- [ ] USD Preview Surface materials are generated from `_preview` textures.
+- [ ] No manual texture-set entry is required.
+
+For publish:
+
+- [ ] `publish` writes USD package under `publish`, not `export`.
+- [ ] `.backup` receives versioned `asset_builder.hipnc` backup on changed publish.
+- [ ] `asset_manifest.json` has `dcc.houdini` publish entry.
+- [ ] Asset gallery registration runs and duplicate rows are not left behind.
+
+## 14. Done Criteria
+
+- [ ] Both SKD HDAs save cleanly and instantiate in Solaris without callback errors.
+- [ ] Required internal node names are exact (`Material_Library`, `COMPONENT_OUT`).
+- [ ] All callback strings match this checklist exactly.
+- [ ] Validation pass succeeds on at least one production asset.
+
+---
+
+# SKD Houdini Asset Pipeline Refactor: Phase 0 Spec
+
+Date: 2026-02-11
+Status: Locked for implementation
+
+## 1. Purpose
+
+Phase 0 defines the hard-cutover contract for the Houdini asset pipeline refactor.
+
+- No backward compatibility shims.
+- No dual-path behavior.
+- New SKD HDAs and Python contracts become the only supported system when shipped.
+
+This document locks:
+
+- HDA operator responsibilities.
+- Python callback API used by HDAs.
+- Data/path conventions for material generation.
+- Publish contract (backup, manifest, output location, gallery dedupe).
+- Error handling and acceptance criteria.
+
+## 2. Scope
+
+In scope:
+
+- `SKD_MatLib` behavior and wiring contract.
+- `SKD_ComponentPublish` behavior and wiring contract.
+- Contracts for Python modules that HDAs call (`pipe.h.shading`, `pipe.h.publish`).
+- Publish semantics using canonical asset path and versioning systems.
+
+Out of scope for Phase 0:
+
+- Final implementation of all logic.
+- ShotGrid/Tractor turnaround execution (hook point only).
+- Automatic variant-network graph generation (separate feature track).
+
+## 3. Hard Cutover Decisions
+
+1. Bobo nodes are not part of the new flow.
+2. All new assets/scenes use SKD nodes only.
+3. Publish output target is `publish`, not `export`.
+4. Houdini publish backups use `backup_if_changed(..., dcc="houdini")`.
+5. `textureset` manual entry is removed from MatLib.
+
+## 4. Operator Contract
+
+### 4.1 Required SKD operators
+
+1. `skd::main::SKD_MatLib::1.0`
+2. `skd::main::SKD_ComponentPublish::1.0`
+
+### 4.2 Required stable internal node names
+
+These names are contract-critical and Python code may depend on them:
+
+1. `SKD_MatLib` child material library: `Material_Library`
+2. `SKD_ComponentPublish` child component output: `COMPONENT_OUT`
+
+## 5. Python Callback API Contract
+
+## 5.1 `pipe.h.shading` callback surface
+
+`SKD_MatLib` HDA callbacks call these functions:
+
+1. `matlib_on_created(node: hou.LopNode) -> None`
+2. `matlib_geo_variant_menu(node: hou.LopNode) -> list[str]`
+3. `matlib_mat_variant_menu(node: hou.LopNode) -> list[str]`
+4. `matlib_on_variant_changed(node: hou.LopNode) -> None`
+5. `matlib_rebuild(node: hou.LopNode) -> None`
+
+Menu return format:
+
+- `[id1, label1, id2, label2, ...]`
+
+## 5.2 `pipe.h.publish` callback surface
+
+`SKD_ComponentPublish` HDA callbacks call these functions:
+
+1. `component_publish_on_created(node: hou.LopNode) -> None`
+2. `component_publish_execute(node: hou.LopNode) -> dict[str, object]`
+
+`component_publish_execute` returns structured status for UI/log use:
+
+1. `status`: `success` or `failed`
+2. `message`: user-facing summary
+3. `warnings`: list of warning strings
+4. `errors`: list of error strings
+
+## 6. MatLib Data Contract
+
+## 6.1 Texture source of truth
+
+Material generation must derive data from:
+
+1. `publish/tex/<geo_variant>/<mat_variant>/<layer>/`
+2. `publish/tex/<geo_variant>/<mat_variant>/<layer>/_src/`
+3. `publish/tex/<geo_variant>/<mat_variant>/<layer>/_preview/`
+4. `publish/tex/<geo_variant>/<mat_variant>/<layer>/mat.json`
+
+Path conventions come from `pipe.asset.paths`.
+
+## 6.2 Texture set discovery
+
+Rules:
+
+1. Primary source: `mat.json` (`MaterialInfo.tex_sets`).
+2. Fallback source: parse texture-set prefixes from filenames if `mat.json` missing.
+3. Manual texture-set text entry is not supported.
+
+## 6.3 Layering behavior
+
+For each discovered texture set:
+
+1. Build one `PxrLayer` per layer directory.
+2. Connect all layers into one `PxrLayerMixer`.
+3. Feed mixer into one `PxrLayerSurface`.
+4. Apply deterministic naming using texture-set and layer names.
+
+## 6.4 Material count behavior
+
+For each texture set, generate:
+
+1. One RenderMan layered material network.
+2. One USD Preview Surface material network (using `_preview` outputs when available).
+
+Result: more than one material network per material library is required behavior.
+
+## 7. Publish Contract
+
+## 7.1 Publish target
+
+`SKD_ComponentPublish` must drive `COMPONENT_OUT` with output under:
+
+1. `$HIP/publish/...`
+
+`$HIP/export/...` is invalid for the new system.
+
+## 7.2 Publish sequence
+
+Required sequence:
+
+1. Preflight (asset context, required nodes, save state, output path sanity).
+2. Execute component write (`COMPONENT_OUT`).
+3. On successful write, create backup with:
+   - `backup_if_changed`
+   - `dcc="houdini"`
+   - source: current `.hipnc` file
+   - backup dir: asset `.backup`
+   - manifest: asset `asset_manifest.json`
+4. Register/update asset gallery entry.
+5. Dedupe gallery entries.
+6. Return structured result.
+
+## 7.3 Manifest metadata requirements
+
+Houdini publish manifest entry must include:
+
+1. Publish path.
+2. Geometry/material variant context when available.
+3. Whether backup was created or skipped.
+
+## 7.4 Asset gallery dedupe requirements
+
+Dedupe strategy:
+
+1. Primary key: canonicalized `item_file`.
+2. Secondary key fallback: `(name, parent_id)` when needed.
+3. Keep most recent valid record.
+4. Remove or mark redundant rows and dependent metadata/tag joins consistently.
+
+## 7.5 Future hook point
+
+`SKD_ComponentPublish` must expose a disabled-by-default hook point for future turnaround automation:
+
+1. Tractor dispatch.
+2. ShotGrid upload.
+
+No farm execution in this phase.
+
+## 8. HDA Parm Contract
+
+## 8.1 `SKD_MatLib` required exposed parms
+
+1. `geo_var` (menu string)
+2. `mat_var` (menu string)
+3. `rebuild_materials` (button)
+4. `build_usd_preview` (toggle, default on)
+5. `auto_rebuild` (toggle, default on)
+
+Forbidden exposed parm:
+
+1. `textureset`
+
+## 8.2 `SKD_ComponentPublish` required exposed parms
+
+1. `publish` (button)
+2. `register_gallery` (toggle, default on)
+3. `dedupe_gallery` (toggle, default on)
+4. `turnaround_hook_enabled` (toggle, default off)
+5. `turnaround_hook_name` (string, hidden/disabled unless enabled)
+6. `publish_status` (read-only string)
+
+## 9. Error Contract
+
+Hard errors (publish/material build fails):
+
+1. Missing required internal child node (`Material_Library` or `COMPONENT_OUT`).
+2. Missing publish texture root for selected variant.
+3. Missing asset context/root path needed for manifest/backup.
+4. Component write failure.
+
+Warnings (non-fatal):
+
+1. Missing preview textures for some texture sets.
+2. Missing optional maps (e.g. emissive/displacement).
+3. Partial variant data where at least one valid material is still generated.
+
+## 10. Acceptance Criteria For Phase 0 Completion
+
+Phase 0 is complete when:
+
+1. This spec and the wiring checklist are finalized and used as implementation source of truth.
+2. SKD HDA names, parm names, callback names, and internal node names are fixed.
+3. No unresolved ambiguity remains on:
+   - where logic lives (repo vs HDA),
+   - publish output location,
+   - backup/manifest behavior,
+   - gallery dedupe behavior.
