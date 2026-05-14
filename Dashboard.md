@@ -1,0 +1,54 @@
+- [ ] Environment workflow from previs to asset
+	- [ ] Treat previs layout as cannonical
+	- [ ] Replace objects with assets from maya?
+	- [ ] Assemblies from layout structure
+	- [ ] Determine layout structure during kickoffs
+- [ ] Department requests
+	- [ ] vizdev
+		- [ ] A way to review shading work (and ohter work) outside of shotgrid so its easy on an ipad
+	- [ ] Story
+	- [ ] Previs
+		- [ ] Ways to manage large sets of cameras
+	- [ ] Anim
+		- [ ] Clean system for 1's and 2's
+	- [ ] Rigging
+	- [ ] Shading
+	- [ ] Modeling
+		- [ ] More checks! names, point count changes, structure changes, etc
+	- [ ] FX
+	- [ ] CFX
+	- [ ] Lighting
+	- [ ] Pipeline
+		- [ ] Documentation
+- [ ] publish dialogue for assets in houdini
+- [ ] publish dialogue for shots (all departments)
+- [ ] Turnarounds as dialogues for dalies workflows
+- [ ] Options to do all renders as RMan tractor jobs?
+- [ ] Layout Asset Gallery, remove duplicates, dont lose transformations
+- [ ] Generate variants as needed
+- [ ] dailies with structure
+- [ ] Do we want dailies renders for lighting as part of a node, or attached to publishing?
+- [ ] Where else do we want burn in?
+- [ ] Are assets stripped of structure? when modeling publishes them? (yes, but)
+- [ ] Discord bot
+- [ ] Onboarding
+	- [ ] Codebase
+	- [ ] USD
+- [ ] Add UsdPreviewSurface materials to lookdev scene
+- [ ] Justfile
+	- [ ] just run `dcc`
+	- [ ] just open branch `name`
+	- [ ] just open new branch `name`
+	- [ ] just close branch `name`
+	- [ ] just check
+
+
+- camera timelines moved automatically
+- alt caemras?
+- alt sequencer?
+- mash
+- fx card
+- render settigns toggle
+- environment in stage
+- files owned by pipe
+- shotgrid sequence long test shots

@@ -1,3 +1,4 @@
+characorder
 # Telemetry
 
 Telemetry gives us a simple, reliable view of pipeline health without getting in artists' way.
